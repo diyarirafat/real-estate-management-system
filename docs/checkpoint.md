@@ -6,11 +6,11 @@ CMPE 410 · December 20 checkpoint · Diyari and Mateen
 
 The client runs a real estate business with four branches. At our first meeting, we showed a working demo and discussed how staff handle contracts, receipts and weekly financial reviews. The client liked the ease of use and gave us permission to start development.
 
-| Topic | What we learned | How it shaped the project |
-| --- | --- | --- |
-| Contracts | The client wants to move contracts from paper into the system. | Link each sale or rental agreement to a property, a customer and the staff member who created it. |
-| Receipts | The client wants to keep paper receipts. | Leave the paper receipt process in place. |
-| Weekly finances | The client reviews finances on paper each week and wants to track income, expenses and profit. | Record dated income and expense entries by branch so the weekly balance can be calculated. |
+| Topic           | What we learned                                                                                | How it shaped the project                                                                         |
+| --------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Contracts       | The client wants to move contracts from paper into the system.                                 | Link each sale or rental agreement to a property, a customer and the staff member who created it. |
+| Receipts        | The client wants to keep paper receipts.                                                       | Leave the paper receipt process in place.                                                         |
+| Weekly finances | The client reviews finances on paper each week and wants to track income, expenses and profit. | Record dated income and expense entries by branch so the weekly balance can be calculated.        |
 
 ## University project scope
 
