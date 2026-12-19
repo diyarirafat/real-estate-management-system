@@ -18,6 +18,8 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
 
 /**
  * @property int $id
+ * @property int|null $branch_id
+ * @property bool $is_active
  * @property string $name
  * @property string $email
  * @property Carbon|null $email_verified_at
