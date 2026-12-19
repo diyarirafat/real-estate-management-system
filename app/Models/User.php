@@ -44,6 +44,7 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     protected function casts(): array
     {
         return [
+            'is_active' => 'boolean',
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',
@@ -66,5 +67,16 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     public function agreements(): HasMany
     {
         return $this->hasMany(Agreement::class);
+    }
+
+    public function hasPermission(string $permission): bool
+    {
+        if (! $this->is_active) {
+            return false;
+        }
+
+        return $this->role()
+            ->whereRelation('permissions', 'permissions.name', '=', $permission)
+            ->exists();
     }
 }
