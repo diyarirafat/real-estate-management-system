@@ -2,11 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StorePropertyRequest;
+use App\Http\Requests\UpdatePropertyRequest;
 use App\Models\Branch;
 use App\Models\Property;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
 
 class PropertyController extends Controller
 {
@@ -18,7 +21,7 @@ class PropertyController extends Controller
         $user = $request->user();
 
         if (! $user instanceof User) {
-            abort(403);
+            abort(Response::HTTP_FORBIDDEN);
         }
 
         $properties = Property::query()
@@ -40,9 +43,22 @@ class PropertyController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request): void
+    public function store(StorePropertyRequest $request): JsonResponse
     {
-        //
+        $property = new Property;
+
+        $property->fill($request->validated());
+
+        $property->setAttribute('status', 'available');
+
+        $property->save();
+
+        return response()->json($property->only([
+            'id',
+            'title',
+            'branch_id',
+            'status',
+        ]), Response::HTTP_CREATED);
     }
 
     /**
@@ -53,14 +69,14 @@ class PropertyController extends Controller
         $user = $request->user();
 
         if (! $user instanceof User) {
-            abort(403);
+            abort(Response::HTTP_FORBIDDEN);
         }
 
         $allowed = Branch::accessibleTo($user)
             ->whereKey($property->getAttribute('branch_id'))
             ->exists();
 
-        abort_unless($allowed, 403);
+        abort_unless($allowed, Response::HTTP_FORBIDDEN);
 
         return response()->json($property->only([
             'id',
@@ -80,16 +96,53 @@ class PropertyController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, Property $property): void
+    public function update(UpdatePropertyRequest $request, Property $property): JsonResponse
     {
-        //
+        $property->fill($request->validated());
+
+        $property->save();
+
+        return response()->json($property->only([
+            'id',
+            'title',
+            'branch_id',
+            'status',
+        ]), Response::HTTP_OK);
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Property $property): void
+    public function destroy(Request $request, Property $property): JsonResponse
     {
-        //
+        $user = $request->user();
+
+        if (! $user instanceof User) {
+            abort(Response::HTTP_FORBIDDEN);
+        }
+
+        if (! $user->hasPermission('properties.delete')) {
+            abort(Response::HTTP_FORBIDDEN);
+        }
+
+        $allowed = Branch::accessibleTo($user)
+            ->whereKey($property->getAttribute('branch_id'))
+            ->exists();
+
+        if (! $allowed) {
+            abort(Response::HTTP_FORBIDDEN);
+        }
+
+        if ($property->agreements()->exists()) {
+            return response()->json([
+                'message' => 'Cannot delete a property with existing agreements.',
+            ], Response::HTTP_CONFLICT);
+        }
+
+        $property->delete();
+
+        return response()->json([
+            'message' => 'Property deleted successfully.',
+        ], Response::HTTP_OK);
     }
 }
