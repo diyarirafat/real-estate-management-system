@@ -7,18 +7,21 @@ use App\Models\Property;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response as InertiaResponse;
+use Symfony\Component\HttpFoundation\Response;
 
 class PropertyController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
-    public function index(Request $request): JsonResponse
+    public function index(Request $request): JsonResponse|InertiaResponse
     {
         $user = $request->user();
 
         if (! $user instanceof User) {
-            abort(403);
+            abort(Response::HTTP_FORBIDDEN);
         }
 
         $properties = Property::query()
@@ -26,7 +29,13 @@ class PropertyController extends Controller
             ->orderBy('id')
             ->get(['id', 'title', 'branch_id']);
 
-        return response()->json($properties);
+        if ($request->expectsJson()) {
+            return response()->json($properties);
+        }
+
+        return Inertia::render('properties/index', [
+            'properties' => $properties,
+        ]);
     }
 
     /**
