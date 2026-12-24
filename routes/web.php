@@ -8,9 +8,9 @@ Route::inertia('/', 'welcome')->name('home');
 Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::resource('properties', PropertyController::class)
-        ->only(['index', 'show', 'store', 'update', 'destroy'])
+        ->only(['index', 'create', 'store', 'show', 'update', 'destroy'])
         ->middlewareFor(['index', 'show'], 'permission:properties.view')
-        ->middlewareFor('store', 'permission:properties.create')
+        ->middlewareFor(['create', 'store'], 'permission:properties.create')
         ->middlewareFor('update', 'permission:properties.edit')
         ->middlewareFor('destroy', 'permission:properties.delete');
 

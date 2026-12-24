@@ -8,6 +8,7 @@ use App\Models\Branch;
 use App\Models\Property;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response as InertiaResponse;
@@ -26,32 +27,64 @@ class PropertyController extends Controller
             abort(Response::HTTP_FORBIDDEN);
         }
 
-        $properties = Property::query()
-            ->whereIn('branch_id', Branch::accessibleTo($user)->select('id'))
-            ->orderBy('id')
-            ->get(['id', 'title', 'branch_id']);
+        $branches = Branch::accessibleTo($user)->select('id');
+
+        $query = Property::query()
+            ->whereIn('branch_id', $branches)
+            ->orderBy('id');
 
         if ($request->expectsJson()) {
-            return response()->json($properties);
+            return response()->json(
+                $query->get(['id', 'title', 'branch_id'])
+            );
         }
+
+        $properties = $query->get([
+            'id',
+            'title',
+            'branch_id',
+            'type',
+            'purpose',
+            'area',
+            'price',
+            'status',
+        ]);
 
         return Inertia::render('properties/index', [
             'properties' => $properties,
+            'canCreate' => $user->hasPermission('properties.create')
+                && $branches->exists(),
         ]);
     }
 
     /**
      * Show the form for creating a new resource.
      */
-    public function create(): void
+    public function create(Request $request): InertiaResponse
     {
-        //
+        $user = $request->user();
+
+        if (! $user instanceof User) {
+            abort(Response::HTTP_FORBIDDEN);
+        }
+
+        $branches = Branch::accessibleTo($user)
+            ->orderBy('name')
+            ->get(['id', 'name']);
+
+        if ($branches->isEmpty()) {
+            abort(Response::HTTP_FORBIDDEN);
+        }
+
+        return Inertia::render('properties/create', [
+            'branches' => $branches,
+        ]);
     }
 
     /**
      * Store a newly created resource in storage.
      */
-    public function store(StorePropertyRequest $request): JsonResponse
+    public function store(StorePropertyRequest $request): JsonResponse|RedirectResponse
     {
         $property = new Property;
 
@@ -61,12 +94,16 @@ class PropertyController extends Controller
 
         $property->save();
 
-        return response()->json($property->only([
-            'id',
-            'title',
-            'branch_id',
-            'status',
-        ]), Response::HTTP_CREATED);
+        if ($request->expectsJson()) {
+            return response()->json($property->only([
+                'id',
+                'title',
+                'branch_id',
+                'status',
+            ]), Response::HTTP_CREATED);
+        }
+
+        return to_route('properties.index');
     }
 
     /**
