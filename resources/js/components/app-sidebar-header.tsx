@@ -39,9 +39,7 @@ export function AppSidebarHeader({
                     <Moon className="size-4 dark:hidden" />
                     <Sun className="hidden size-4 dark:block" />
 
-                    <span className="sr-only">
-                        Toggle light and dark mode
-                    </span>
+                    <span className="sr-only">Toggle light and dark mode</span>
                 </Button>
             </div>
         </header>
