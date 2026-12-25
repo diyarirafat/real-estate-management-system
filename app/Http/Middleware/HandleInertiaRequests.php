@@ -40,6 +40,19 @@ class HandleInertiaRequests extends Middleware
             'name' => config('app.name'),
             'auth' => [
                 'user' => $request->user(),
+                'permissions' => function () use ($request): array {
+                    $user = $request->user();
+
+                    if (! $user || ! $user->is_active) {
+                        return [];
+                    }
+
+                    return $user->role()
+                        ->first()
+                        ?->permissions()
+                        ->pluck('permissions.name')
+                        ->all() ?? [];
+                },
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];

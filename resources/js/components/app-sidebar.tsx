@@ -3,6 +3,7 @@ import { LayoutDashboard, Settings } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
+import { usePermission } from '@/hooks/use-permission';
 import {
     Sidebar,
     SidebarContent,
@@ -16,14 +17,6 @@ import { dashboard } from '@/routes';
 import { edit as editProfile } from '@/routes/profile';
 import type { NavItem } from '@/types';
 
-const overviewItems: NavItem[] = [
-    {
-        title: 'Dashboard',
-        href: dashboard(),
-        icon: LayoutDashboard,
-    },
-];
-
 const settingsItems: NavItem[] = [
     {
         title: 'Settings',
@@ -33,6 +26,18 @@ const settingsItems: NavItem[] = [
 ];
 
 export function AppSidebar() {
+    const { can } = usePermission();
+
+    const overviewItems: NavItem[] = [];
+
+    if (can('dashboard.view')) {
+        overviewItems.push({
+            title: 'Dashboard',
+            href: dashboard(),
+            icon: LayoutDashboard,
+        });
+    }
+
     return (
         <Sidebar collapsible="icon" variant="inset">
             <SidebarHeader className="border-b border-sidebar-border p-3">
