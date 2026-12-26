@@ -2,10 +2,15 @@
 
 use App\Http\Controllers\PropertyController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\UserController;
 
 Route::inertia('/', 'welcome')->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {
+    
+    Route::resource('users', UserController::class)
+    ->only(['index'])
+    ->middleware('permission:users.manage');
 
     Route::resource('properties', PropertyController::class)
         ->only(['index', 'create', 'store', 'show', 'update', 'destroy'])
