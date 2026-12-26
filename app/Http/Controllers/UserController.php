@@ -2,15 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreUserRequest;
+use App\Http\Requests\UpdateUserRequest;
 use App\Models\Branch;
 use App\Models\Role;
 use App\Models\User;
-use Illuminate\Http\Request;
-use Inertia\Inertia;
-use Inertia\Response;
-use App\Http\Requests\StoreUserRequest;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class UserController extends Controller
 {
@@ -79,34 +79,61 @@ class UserController extends Controller
     }
 
     /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        //
-    }
-
-    /**
      * Show the form for editing the specified resource.
      */
-    public function edit(string $id)
+    public function edit(User $user): Response
     {
-        //
+        if (! in_array($user->role?->name, ['Branch Manager', 'Employee'], true)) {
+            abort(403);
+        }
+
+        $roles = Role::whereIn('name', [
+            'Branch Manager',
+            'Employee',
+        ])->get(['id', 'name']);
+
+        $branches = Branch::orderBy('name')
+            ->get(['id', 'name']);
+
+        return Inertia::render('users/edit', [
+            'user' => $user->only([
+                'id',
+                'name',
+                'email',
+                'phone',
+                'role_id',
+                'branch_id',
+            ]),
+            'roles' => $roles,
+            'branches' => $branches,
+        ]);
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(UpdateUserRequest $request, User $user): RedirectResponse
     {
-        //
-    }
+        $data = $request->validated();
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
+        $emailChanged = $user->email !== $data['email'];
+
+        $user->name = $data['name'];
+        $user->email = $data['email'];
+        $user->phone = $data['phone'] ?? null;
+        $user->role_id = $data['role_id'];
+        $user->branch_id = $data['branch_id'];
+
+        if ($emailChanged) {
+            $user->email_verified_at = null;
+        }
+
+        $user->save();
+
+        if ($emailChanged) {
+            $user->sendEmailVerificationNotification();
+        }
+
+        return redirect()->route('users.index');
     }
 }

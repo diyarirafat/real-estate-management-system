@@ -1,5 +1,5 @@
 import { Head, Link } from '@inertiajs/react';
-import { Plus } from 'lucide-react';
+import { Pencil, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
     Table,
@@ -54,6 +54,7 @@ export default function UserIndex({ users }: Props) {
                                 <TableHead>Role</TableHead>
                                 <TableHead>Branch</TableHead>
                                 <TableHead>Status</TableHead>
+                                <TableHead>Actions</TableHead>
                             </TableRow>
                         </TableHeader>
 
@@ -61,7 +62,7 @@ export default function UserIndex({ users }: Props) {
                             {users.length === 0 && (
                                 <TableRow>
                                     <TableCell
-                                        colSpan={6}
+                                        colSpan={7}
                                         className="h-32 text-center text-muted-foreground"
                                     >
                                         No users found.
@@ -95,6 +96,25 @@ export default function UserIndex({ users }: Props) {
                                                 ? 'Active'
                                                 : 'Inactive'}
                                         </span>
+                                    </TableCell>
+                                    <TableCell>
+                                        {[
+                                            'Branch Manager',
+                                            'Employee',
+                                        ].includes(user.role.name) && (
+                                            <Button
+                                                variant="outline"
+                                                size="sm"
+                                                asChild
+                                            >
+                                                <Link
+                                                    href={`/users/${user.id}/edit`}
+                                                >
+                                                    <Pencil />
+                                                    Edit
+                                                </Link>
+                                            </Button>
+                                        )}
                                     </TableCell>
                                 </TableRow>
                             ))}

@@ -1,16 +1,16 @@
 <?php
 
 use App\Http\Controllers\PropertyController;
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\UserController;
+use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'welcome')->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {
-    
+
     Route::resource('users', UserController::class)
-    ->only(['index', 'create', 'store'])
-    ->middleware('permission:users.manage');
+        ->only(['index', 'create', 'store', 'edit', 'update'])
+        ->middleware('permission:users.manage');
 
     Route::resource('properties', PropertyController::class)
         ->only(['index', 'create', 'store', 'show', 'update', 'destroy'])
