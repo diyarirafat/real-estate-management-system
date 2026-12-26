@@ -9,6 +9,7 @@ use App\Models\Role;
 use App\Models\User;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -133,6 +134,27 @@ class UserController extends Controller
         if ($emailChanged) {
             $user->sendEmailVerificationNotification();
         }
+
+        return redirect()->route('users.index');
+    }
+
+    public function updateStatus(Request $request, User $user): RedirectResponse
+    {
+        if (! in_array($user->role?->name, ['Branch Manager', 'Employee'], true)) {
+            abort(403);
+        }
+
+        if ($request->user()?->id === $user->id) {
+            abort(403);
+        }
+
+        $request->validate([
+            'is_active' => 'required|boolean',
+        ]);
+
+        $user->is_active = $request->boolean('is_active');
+
+        $user->save();
 
         return redirect()->route('users.index');
     }

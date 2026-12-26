@@ -1,4 +1,4 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 import { Pencil, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -29,6 +29,25 @@ type Props = {
 };
 
 export default function UserIndex({ users }: Props) {
+    function updateStatus(user: UserRow) {
+        const action = user.is_active ? 'deactivate' : 'activate';
+
+        if (
+            !window.confirm(`Are you sure you want to ${action} ${user.name}?`)
+        ) {
+            return;
+        }
+
+        router.patch(
+            `/users/${user.id}/status`,
+            {
+                is_active: !user.is_active,
+            },
+            {
+                preserveScroll: true,
+            },
+        );
+    }
     return (
         <>
             <Head title="Users" />
@@ -97,23 +116,43 @@ export default function UserIndex({ users }: Props) {
                                                 : 'Inactive'}
                                         </span>
                                     </TableCell>
+
                                     <TableCell>
                                         {[
                                             'Branch Manager',
                                             'Employee',
                                         ].includes(user.role.name) && (
-                                            <Button
-                                                variant="outline"
-                                                size="sm"
-                                                asChild
-                                            >
-                                                <Link
-                                                    href={`/users/${user.id}/edit`}
+                                            <div className="flex items-center gap-2">
+                                                <Button
+                                                    variant="outline"
+                                                    size="sm"
+                                                    asChild
                                                 >
-                                                    <Pencil />
-                                                    Edit
-                                                </Link>
-                                            </Button>
+                                                    <Link
+                                                        href={`/users/${user.id}/edit`}
+                                                    >
+                                                        <Pencil />
+                                                        Edit
+                                                    </Link>
+                                                </Button>
+
+                                                <Button
+                                                    type="button"
+                                                    size="sm"
+                                                    variant={
+                                                        user.is_active
+                                                            ? 'destructive'
+                                                            : 'default'
+                                                    }
+                                                    onClick={() =>
+                                                        updateStatus(user)
+                                                    }
+                                                >
+                                                    {user.is_active
+                                                        ? 'Deactivate'
+                                                        : 'Activate'}
+                                                </Button>
+                                            </div>
                                         )}
                                     </TableCell>
                                 </TableRow>

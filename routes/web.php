@@ -12,6 +12,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->only(['index', 'create', 'store', 'edit', 'update'])
         ->middleware('permission:users.manage');
 
+    Route::patch('users/{user}/status', [UserController::class, 'updateStatus'])
+        ->middleware('permission:users.manage')
+        ->name('users.status');
+
     Route::resource('properties', PropertyController::class)
         ->only(['index', 'create', 'store', 'show', 'update', 'destroy'])
         ->middlewareFor(['index', 'show'], 'permission:properties.view')
