@@ -9,7 +9,7 @@ Route::inertia('/', 'welcome')->name('home');
 Route::middleware(['auth', 'verified'])->group(function () {
     
     Route::resource('users', UserController::class)
-    ->only(['index'])
+    ->only(['index', 'create', 'store'])
     ->middleware('permission:users.manage');
 
     Route::resource('properties', PropertyController::class)

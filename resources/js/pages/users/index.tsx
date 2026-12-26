@@ -1,4 +1,6 @@
-import { Head } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
+import { Plus } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import {
     Table,
     TableBody,
@@ -30,9 +32,17 @@ export default function UserIndex({ users }: Props) {
     return (
         <>
             <Head title="Users" />
-
             <div className="flex flex-col gap-6 p-6">
-                <h1 className="text-2xl font-semibold">Users</h1>
+                <div className="flex items-center justify-between gap-4">
+                    <h1 className="text-2xl font-semibold">Users</h1>
+
+                    <Button asChild>
+                        <Link href="/users/create">
+                            <Plus />
+                            Add User
+                        </Link>
+                    </Button>
+                </div>
 
                 <div className="overflow-hidden rounded-xl border bg-card">
                     <Table>
