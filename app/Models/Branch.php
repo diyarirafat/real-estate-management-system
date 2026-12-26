@@ -8,11 +8,15 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Branch extends Model
 {
+    // 1. One branch has many users
+
     /** @return HasMany<User, $this> */
     public function users(): HasMany
     {
         return $this->hasMany(User::class);
     }
+
+    // 2. One branch has many properties
 
     /** @return HasMany<Property, $this> */
     public function properties(): HasMany
@@ -20,29 +24,43 @@ class Branch extends Model
         return $this->hasMany(Property::class);
     }
 
+    // 3. One branch has many transactions
+
     /** @return HasMany<Transaction, $this> */
     public function transactions(): HasMany
     {
         return $this->hasMany(Transaction::class);
     }
 
+    // 4. Determine which branches the user can access
+
     /** @return Builder<static> */
     public static function accessibleTo(User $user): Builder
     {
         $branches = static::query();
 
+        // Inactive users cannot access any branch
         if (! $user->is_active) {
             return $branches->whereIn('id', []);
         }
 
-        return match ($user->role()->value('name')) {
-            'Owner', 'Admin' => $branches,
+        // Get the user's role
+        $role = $user->role()->value('name');
 
-            'Branch Manager', 'Employee' => $user->branch_id === null
-                ? $branches->whereIn('id', [])
-                : $branches->whereKey($user->branch_id),
+        // Owner and Admin can access all branches
+        if ($role === 'Owner' || $role === 'Admin') {
+            return $branches;
+        }
 
-            default => $branches->whereIn('id', []),
-        };
+        // Branch Manager and Employee can access their own branch
+        if ($role === 'Branch Manager' || $role === 'Employee') {
+
+            if ($user->branch_id !== null) {
+                return $branches->where('id', $user->branch_id);
+            }
+        }
+
+        // Unassigned users and unknown roles cannot access any branch
+        return $branches->whereIn('id', []);
     }
 }

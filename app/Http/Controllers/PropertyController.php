@@ -16,9 +16,8 @@ use Symfony\Component\HttpFoundation\Response;
 
 class PropertyController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
+    // 1. INDEX - Display all accessible properties
+
     public function index(Request $request): JsonResponse|InertiaResponse
     {
         $user = $request->user();
@@ -29,14 +28,17 @@ class PropertyController extends Controller
 
         $branches = Branch::accessibleTo($user)->select('id');
 
-        $query = Property::query()
-            ->whereIn('branch_id', $branches)
+        $query = Property::whereIn('branch_id', $branches)
             ->orderBy('id');
 
         if ($request->expectsJson()) {
-            return response()->json(
-                $query->get(['id', 'title', 'branch_id'])
-            );
+            $properties = $query->get([
+                'id',
+                'title',
+                'branch_id',
+            ]);
+
+            return response()->json($properties);
         }
 
         $properties = $query->get([
@@ -50,16 +52,17 @@ class PropertyController extends Controller
             'status',
         ]);
 
+        $canCreate = $user->hasPermission('properties.create')
+            && $branches->exists();
+
         return Inertia::render('properties/index', [
             'properties' => $properties,
-            'canCreate' => $user->hasPermission('properties.create')
-                && $branches->exists(),
+            'canCreate' => $canCreate,
         ]);
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
+    // 2. CREATE - Display the creation form
+
     public function create(Request $request): InertiaResponse
     {
         $user = $request->user();
@@ -81,34 +84,44 @@ class PropertyController extends Controller
         ]);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
+    // 3. STORE - Save a new property
+
     public function store(StorePropertyRequest $request): JsonResponse|RedirectResponse
     {
+        $data = $request->validated();
+
         $property = new Property;
 
-        $property->fill($request->validated());
+        $property->branch_id = $data['branch_id'];
+        $property->title = $data['title'];
+        $property->type = $data['type'];
+        $property->purpose = $data['purpose'];
+        $property->address = $data['address'];
+        $property->area = $data['area'];
+        $property->price = $data['price'];
 
-        $property->setAttribute('status', 'available');
+        if (array_key_exists('description', $data)) {
+            $property->description = $data['description'];
+        }
+
+        $property->status = 'available';
 
         $property->save();
 
         if ($request->expectsJson()) {
-            return response()->json($property->only([
-                'id',
-                'title',
-                'branch_id',
-                'status',
-            ]), Response::HTTP_CREATED);
+            return response()->json([
+                'id' => $property->id,
+                'title' => $property->title,
+                'branch_id' => $property->branch_id,
+                'status' => $property->status,
+            ], Response::HTTP_CREATED);
         }
 
-        return to_route('properties.index');
+        return redirect()->route('properties.index');
     }
 
-    /**
-     * Display the specified resource.
-     */
+    // 4. SHOW - Display a specific property
+
     public function show(Request $request, Property $property): JsonResponse
     {
         $user = $request->user();
@@ -118,46 +131,57 @@ class PropertyController extends Controller
         }
 
         $allowed = Branch::accessibleTo($user)
-            ->whereKey($property->getAttribute('branch_id'))
+            ->whereKey($property->branch_id)
             ->exists();
 
-        abort_unless($allowed, Response::HTTP_FORBIDDEN);
+        if (! $allowed) {
+            abort(Response::HTTP_FORBIDDEN);
+        }
 
-        return response()->json($property->only([
-            'id',
-            'title',
-            'branch_id',
-        ]));
+        return response()->json([
+            'id' => $property->id,
+            'title' => $property->title,
+            'branch_id' => $property->branch_id,
+        ]);
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
+    // 5. EDIT - Display the editing form
+
     public function edit(Property $property): void
     {
-        //
+        // Not implemented yet.
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
+    // 6. UPDATE - Update an existing property
+
     public function update(UpdatePropertyRequest $request, Property $property): JsonResponse
     {
-        $property->fill($request->validated());
+        $data = $request->validated();
+
+        $property->branch_id = $data['branch_id'];
+        $property->title = $data['title'];
+        $property->type = $data['type'];
+        $property->purpose = $data['purpose'];
+        $property->address = $data['address'];
+        $property->area = $data['area'];
+        $property->price = $data['price'];
+
+        if (array_key_exists('description', $data)) {
+            $property->description = $data['description'];
+        }
 
         $property->save();
 
-        return response()->json($property->only([
-            'id',
-            'title',
-            'branch_id',
-            'status',
-        ]), Response::HTTP_OK);
+        return response()->json([
+            'id' => $property->id,
+            'title' => $property->title,
+            'branch_id' => $property->branch_id,
+            'status' => $property->status,
+        ], Response::HTTP_OK);
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
+    // 7. DESTROY - Delete a property
+
     public function destroy(Request $request, Property $property): JsonResponse
     {
         $user = $request->user();
@@ -171,7 +195,7 @@ class PropertyController extends Controller
         }
 
         $allowed = Branch::accessibleTo($user)
-            ->whereKey($property->getAttribute('branch_id'))
+            ->whereKey($property->branch_id)
             ->exists();
 
         if (! $allowed) {

@@ -27,7 +27,7 @@ class UpdatePropertyRequest extends StorePropertyRequest
         }
 
         return Branch::accessibleTo($user)
-            ->whereKey($property->getAttribute('branch_id'))
+            ->whereKey($property->branch_id)
             ->exists();
     }
 }
