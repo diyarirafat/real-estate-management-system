@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\PropertyController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
@@ -7,6 +8,9 @@ use Illuminate\Support\Facades\Route;
 Route::inertia('/', 'welcome')->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {
+
+    Route::resource('customers', CustomerController::class)
+        ->middleware('permission:customers.manage');
 
     Route::resource('users', UserController::class)
         ->only(['index', 'create', 'store', 'edit', 'update'])
@@ -17,10 +21,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->name('users.status');
 
     Route::resource('properties', PropertyController::class)
-        ->only(['index', 'create', 'store', 'show', 'update', 'destroy'])
+        ->only(['index', 'create', 'store', 'show', 'edit', 'update', 'destroy'])
         ->middlewareFor(['index', 'show'], 'permission:properties.view')
         ->middlewareFor(['create', 'store'], 'permission:properties.create')
-        ->middlewareFor('update', 'permission:properties.edit')
+        ->middlewareFor(['edit', 'update'], 'permission:properties.edit')
         ->middlewareFor('destroy', 'permission:properties.delete');
 
     Route::inertia('dashboard', 'dashboard')

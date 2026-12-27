@@ -55,6 +55,13 @@ export function AppSidebar() {
             icon: Building2,
         });
     }
+    if (can('customers.manage')) {
+        managementItems.push({
+            title: 'Customers',
+            href: '/customers',
+            icon: Users,
+        });
+    }
 
     return (
         <Sidebar collapsible="icon" variant="inset">

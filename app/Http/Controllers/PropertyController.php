@@ -147,14 +147,41 @@ class PropertyController extends Controller
 
     // 5. EDIT - Display the editing form
 
-    public function edit(Property $property): void
+    public function edit(Request $request, Property $property): InertiaResponse
     {
-        // Not implemented yet.
+        $user = $request->user();
+
+        if (! $user instanceof User) {
+            abort(Response::HTTP_FORBIDDEN);
+        }
+
+        $branches = Branch::accessibleTo($user)
+            ->orderBy('name')
+            ->get(['id', 'name']);
+
+        if (! $branches->contains('id', $property->branch_id)) {
+            abort(Response::HTTP_FORBIDDEN);
+        }
+
+        return Inertia::render('properties/edit', [
+            'property' => $property->only([
+                'id',
+                'branch_id',
+                'title',
+                'type',
+                'purpose',
+                'address',
+                'area',
+                'price',
+                'description',
+            ]),
+            'branches' => $branches,
+        ]);
     }
 
     // 6. UPDATE - Update an existing property
 
-    public function update(UpdatePropertyRequest $request, Property $property): JsonResponse
+    public function update(UpdatePropertyRequest $request, Property $property): JsonResponse|RedirectResponse
     {
         $data = $request->validated();
 
@@ -172,17 +199,23 @@ class PropertyController extends Controller
 
         $property->save();
 
-        return response()->json([
-            'id' => $property->id,
-            'title' => $property->title,
-            'branch_id' => $property->branch_id,
-            'status' => $property->status,
-        ], Response::HTTP_OK);
+        if ($request->expectsJson()) {
+            return response()->json([
+                'id' => $property->id,
+                'title' => $property->title,
+                'branch_id' => $property->branch_id,
+                'status' => $property->status,
+            ], Response::HTTP_OK);
+        }
+
+        return redirect()->route('properties.index');
     }
 
     // 7. DESTROY - Delete a property
 
-    public function destroy(Request $request, Property $property): JsonResponse
+    // 7. DESTROY - Delete a property
+
+    public function destroy(Request $request, Property $property): JsonResponse|RedirectResponse
     {
         $user = $request->user();
 
@@ -203,15 +236,25 @@ class PropertyController extends Controller
         }
 
         if ($property->agreements()->exists()) {
-            return response()->json([
-                'message' => 'Cannot delete a property with existing agreements.',
-            ], Response::HTTP_CONFLICT);
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'message' => 'Cannot delete a property with existing agreements.',
+                ], Response::HTTP_CONFLICT);
+            }
+
+            return redirect()->back()->withErrors([
+                'property' => 'Cannot delete a property with existing agreements.',
+            ]);
         }
 
         $property->delete();
 
-        return response()->json([
-            'message' => 'Property deleted successfully.',
-        ], Response::HTTP_OK);
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => 'Property deleted successfully.',
+            ], Response::HTTP_OK);
+        }
+
+        return redirect()->route('properties.index');
     }
 }
