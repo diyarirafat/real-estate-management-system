@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { LayoutDashboard, Settings } from 'lucide-react';
+import { Building2, LayoutDashboard, Settings, Users } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
@@ -38,6 +38,24 @@ export function AppSidebar() {
         });
     }
 
+    const managementItems: NavItem[] = [];
+
+    if (can('users.manage')) {
+        managementItems.push({
+            title: 'Users',
+            href: '/users',
+            icon: Users,
+        });
+    }
+
+    if (can('properties.view')) {
+        managementItems.push({
+            title: 'Properties',
+            href: '/properties',
+            icon: Building2,
+        });
+    }
+
     return (
         <Sidebar collapsible="icon" variant="inset">
             <SidebarHeader className="border-b border-sidebar-border p-3">
@@ -58,6 +76,10 @@ export function AppSidebar() {
 
             <SidebarContent className="gap-2 py-3">
                 <NavMain title="Overview" items={overviewItems} />
+
+                {managementItems.length > 0 && (
+                    <NavMain title="Management" items={managementItems} />
+                )}
             </SidebarContent>
 
             <SidebarFooter className="gap-2 border-t border-sidebar-border">

@@ -45,7 +45,9 @@ test('inactive users cannot access the dashboard', function () {
 
     $this->actingAs($user)
         ->get(route('dashboard'))
-        ->assertForbidden();
+        ->assertRedirect(route('login'));
+
+    $this->assertGuest();
 });
 
 test('guests cannot access the admin page', function () {
