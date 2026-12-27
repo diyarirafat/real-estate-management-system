@@ -17,10 +17,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->name('users.status');
 
     Route::resource('properties', PropertyController::class)
-        ->only(['index', 'create', 'store', 'show', 'update', 'destroy'])
+        ->only(['index', 'create', 'store', 'show', 'edit', 'update', 'destroy'])
         ->middlewareFor(['index', 'show'], 'permission:properties.view')
         ->middlewareFor(['create', 'store'], 'permission:properties.create')
-        ->middlewareFor('update', 'permission:properties.edit')
+        ->middlewareFor(['edit', 'update'], 'permission:properties.edit')
         ->middlewareFor('destroy', 'permission:properties.delete');
 
     Route::inertia('dashboard', 'dashboard')
