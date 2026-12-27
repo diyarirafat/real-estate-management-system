@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\PropertyController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
@@ -7,6 +8,9 @@ use Illuminate\Support\Facades\Route;
 Route::inertia('/', 'welcome')->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {
+
+    Route::resource('customers', CustomerController::class)
+        ->middleware('permission:customers.manage');
 
     Route::resource('users', UserController::class)
         ->only(['index', 'create', 'store', 'edit', 'update'])
