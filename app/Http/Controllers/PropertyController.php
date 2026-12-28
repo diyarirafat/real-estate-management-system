@@ -16,7 +16,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 class PropertyController extends Controller
 {
-    // 1. INDEX - Display all accessible properties
+    // 1. INDEX - Display and search accessible properties
 
     public function index(Request $request): JsonResponse|InertiaResponse
     {
@@ -30,6 +30,40 @@ class PropertyController extends Controller
 
         $query = Property::whereIn('branch_id', $branches)
             ->orderBy('id');
+
+        // Get search and filter values
+
+        $search = $request->string('search')->trim()->toString();
+        $type = $request->string('type')->toString();
+        $purpose = $request->string('purpose')->toString();
+        $status = $request->string('status')->toString();
+
+        // Search by property title or address
+
+        if ($search !== '') {
+            $query->where(function ($properties) use ($search) {
+                $properties->where('title', 'like', "%{$search}%")
+                    ->orWhere('address', 'like', "%{$search}%");
+            });
+        }
+
+        // Filter by property type
+
+        if ($type !== '') {
+            $query->where('type', $type);
+        }
+
+        // Filter by property purpose
+
+        if ($purpose !== '') {
+            $query->where('purpose', $purpose);
+        }
+
+        // Filter by property status
+
+        if ($status !== '') {
+            $query->where('status', $status);
+        }
 
         if ($request->expectsJson()) {
             $properties = $query->get([
@@ -58,6 +92,13 @@ class PropertyController extends Controller
         return Inertia::render('properties/index', [
             'properties' => $properties,
             'canCreate' => $canCreate,
+
+            'filters' => [
+                'search' => $search,
+                'type' => $type,
+                'purpose' => $purpose,
+                'status' => $status,
+            ],
         ]);
     }
 
@@ -120,9 +161,9 @@ class PropertyController extends Controller
         return redirect()->route('properties.index');
     }
 
-    // 4. SHOW - Display a specific property
+    // 4. SHOW - Display property details
 
-    public function show(Request $request, Property $property): JsonResponse
+    public function show(Request $request, Property $property): JsonResponse|InertiaResponse
     {
         $user = $request->user();
 
@@ -138,10 +179,29 @@ class PropertyController extends Controller
             abort(Response::HTTP_FORBIDDEN);
         }
 
-        return response()->json([
-            'id' => $property->id,
-            'title' => $property->title,
-            'branch_id' => $property->branch_id,
+        if ($request->expectsJson()) {
+            return response()->json([
+                'id' => $property->id,
+                'title' => $property->title,
+                'branch_id' => $property->branch_id,
+            ]);
+        }
+
+        return Inertia::render('properties/show', [
+            'property' => $property->only([
+                'id',
+                'title',
+                'branch_id',
+                'type',
+                'purpose',
+                'address',
+                'area',
+                'price',
+                'status',
+                'description',
+            ]),
+
+            'branchName' => $property->branch()->value('name'),
         ]);
     }
 
@@ -175,6 +235,7 @@ class PropertyController extends Controller
                 'price',
                 'description',
             ]),
+
             'branches' => $branches,
         ]);
     }
@@ -210,8 +271,6 @@ class PropertyController extends Controller
 
         return redirect()->route('properties.index');
     }
-
-    // 7. DESTROY - Delete a property
 
     // 7. DESTROY - Delete a property
 
