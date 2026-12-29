@@ -4,6 +4,7 @@ use App\Http\Controllers\AgreementController;
 use App\Http\Controllers\BranchController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\PropertyController;
+use App\Http\Controllers\RoleController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -31,6 +32,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::patch('users/{user}/status', [UserController::class, 'updateStatus'])
         ->middleware('permission:users.manage')
         ->name('users.status');
+
+    // Role and Permission Management
+
+    Route::resource('roles', RoleController::class)
+        ->only(['index', 'update'])
+        ->middleware('permission:roles.manage');
 
     // Property Management
 

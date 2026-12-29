@@ -5,6 +5,7 @@ import {
     GitBranch,
     LayoutDashboard,
     Settings,
+    ShieldCheck,
     Users,
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
@@ -54,6 +55,16 @@ export function AppSidebar() {
             title: 'Users',
             href: '/users',
             icon: Users,
+        });
+    }
+
+    // Role Management
+
+    if (can('roles.manage')) {
+        managementItems.push({
+            title: 'Roles & Permissions',
+            href: '/roles',
+            icon: ShieldCheck,
         });
     }
 
