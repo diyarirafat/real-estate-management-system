@@ -2,6 +2,7 @@ import { Link } from '@inertiajs/react';
 import {
     Building2,
     FileText,
+    GitBranch,
     LayoutDashboard,
     Settings,
     Users,
@@ -53,6 +54,16 @@ export function AppSidebar() {
             title: 'Users',
             href: '/users',
             icon: Users,
+        });
+    }
+
+    // Branch Management
+
+    if (can('branches.manage')) {
+        managementItems.push({
+            title: 'Branches',
+            href: '/branches',
+            icon: GitBranch,
         });
     }
 
