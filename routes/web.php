@@ -1,8 +1,11 @@
 <?php
 
 use App\Http\Controllers\AgreementController;
+use App\Http\Controllers\BranchController;
 use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\PropertyController;
+use App\Http\Controllers\RoleController;
 use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
@@ -10,6 +13,12 @@ use Illuminate\Support\Facades\Route;
 Route::inertia('/', 'welcome')->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {
+
+    // Branch Management
+
+    Route::resource('branches', BranchController::class)
+        ->only(['index', 'create', 'store', 'edit', 'update'])
+        ->middleware('permission:branches.manage');
 
     // Customer Management
 
@@ -25,6 +34,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::patch('users/{user}/status', [UserController::class, 'updateStatus'])
         ->middleware('permission:users.manage')
         ->name('users.status');
+
+    // Role and Permission Management
+
+    Route::resource('roles', RoleController::class)
+        ->only(['index', 'update'])
+        ->middleware('permission:roles.manage');
 
     // Property Management
 
@@ -63,7 +78,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     // Dashboard
 
-    Route::inertia('dashboard', 'dashboard')
+    Route::get('dashboard', [DashboardController::class, 'index'])
         ->middleware('permission:dashboard.view')
         ->name('dashboard');
 

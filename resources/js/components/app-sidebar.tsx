@@ -2,8 +2,10 @@ import { Link } from '@inertiajs/react';
 import {
     Building2,
     FileText,
+    GitBranch,
     LayoutDashboard,
     Settings,
+    ShieldCheck,
     Users,
     Wallet,
 } from 'lucide-react';
@@ -54,6 +56,26 @@ export function AppSidebar() {
             title: 'Users',
             href: '/users',
             icon: Users,
+        });
+    }
+
+    // Role Management
+
+    if (can('roles.manage')) {
+        managementItems.push({
+            title: 'Roles & Permissions',
+            href: '/roles',
+            icon: ShieldCheck,
+        });
+    }
+
+    // Branch Management
+
+    if (can('branches.manage')) {
+        managementItems.push({
+            title: 'Branches',
+            href: '/branches',
+            icon: GitBranch,
         });
     }
 
