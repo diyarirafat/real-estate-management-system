@@ -8,3 +8,8 @@ export type PropertyListItem = {
     price: string;
     status: string;
 };
+
+export type PropertyDetails = PropertyListItem & {
+    address: string;
+    description: string | null;
+};

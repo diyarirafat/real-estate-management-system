@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AgreementController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\PropertyController;
 use App\Http\Controllers\UserController;
@@ -9,8 +10,12 @@ Route::inertia('/', 'welcome')->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {
 
+    // Customer Management
+
     Route::resource('customers', CustomerController::class)
         ->middleware('permission:customers.manage');
+
+    // User Management
 
     Route::resource('users', UserController::class)
         ->only(['index', 'create', 'store', 'edit', 'update'])
@@ -20,6 +25,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->middleware('permission:users.manage')
         ->name('users.status');
 
+    // Property Management
+
     Route::resource('properties', PropertyController::class)
         ->only(['index', 'create', 'store', 'show', 'edit', 'update', 'destroy'])
         ->middlewareFor(['index', 'show'], 'permission:properties.view')
@@ -27,9 +34,32 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->middlewareFor(['edit', 'update'], 'permission:properties.edit')
         ->middlewareFor('destroy', 'permission:properties.delete');
 
+    // Agreement Management
+
+    Route::resource('agreements', AgreementController::class)
+        ->only(['index', 'create', 'store', 'show', 'edit', 'update'])
+        ->middlewareFor(['index', 'show', 'create', 'store'], 'permission:agreements.create')
+        ->middlewareFor(['edit', 'update'], 'permission:agreements.manage');
+
+    // Cancel Agreement
+
+    Route::patch('agreements/{agreement}/cancel', [AgreementController::class, 'cancel'])
+        ->middleware('permission:agreements.manage')
+        ->name('agreements.cancel');
+
+    // Complete Agreement
+
+    Route::patch('agreements/{agreement}/complete', [AgreementController::class, 'complete'])
+        ->middleware('permission:agreements.manage')
+        ->name('agreements.complete');
+
+    // Dashboard
+
     Route::inertia('dashboard', 'dashboard')
         ->middleware('permission:dashboard.view')
         ->name('dashboard');
+
+    // Admin Permission Check
 
     Route::get('/admin/check', function (): string {
         return 'Welcome! You have permission to manage users.';
