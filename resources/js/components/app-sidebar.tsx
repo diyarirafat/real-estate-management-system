@@ -1,6 +1,7 @@
 import { Link } from '@inertiajs/react';
 import {
     Building2,
+    FileText,
     GitBranch,
     LayoutDashboard,
     Settings,
@@ -46,6 +47,8 @@ export function AppSidebar() {
 
     const managementItems: NavItem[] = [];
 
+    // User Management
+
     if (can('users.manage')) {
         managementItems.push({
             title: 'Users',
@@ -53,6 +56,8 @@ export function AppSidebar() {
             icon: Users,
         });
     }
+
+    // Branch Management
 
     if (can('branches.manage')) {
         managementItems.push({
@@ -62,6 +67,8 @@ export function AppSidebar() {
         });
     }
 
+    // Property Management
+
     if (can('properties.view')) {
         managementItems.push({
             title: 'Properties',
@@ -70,11 +77,23 @@ export function AppSidebar() {
         });
     }
 
+    // Customer Management
+
     if (can('customers.manage')) {
         managementItems.push({
             title: 'Customers',
             href: '/customers',
             icon: Users,
+        });
+    }
+
+    // Agreement Management
+
+    if (can('agreements.create')) {
+        managementItems.push({
+            title: 'Agreements',
+            href: '/agreements',
+            icon: FileText,
         });
     }
 

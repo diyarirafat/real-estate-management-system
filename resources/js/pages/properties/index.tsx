@@ -1,5 +1,5 @@
 import { Head, Link, router } from '@inertiajs/react';
-import { Pencil, Plus } from 'lucide-react';
+import { Eye, Pencil, Plus, Search } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -11,6 +11,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
 import {
     Table,
     TableBody,
@@ -21,12 +22,19 @@ import {
     TableRow,
 } from '@/components/ui/table';
 import { usePermission } from '@/hooks/use-permission';
-import { create, destroy, edit, index } from '@/routes/properties';
+import { create, destroy, edit, index, show } from '@/routes/properties';
 import type { PropertyListItem } from '@/types/property';
 
 type Props = {
     properties: PropertyListItem[];
     canCreate: boolean;
+
+    filters: {
+        search: string;
+        type: string;
+        purpose: string;
+        status: string;
+    };
 };
 
 function getStatusColor(status: string) {
@@ -45,15 +53,34 @@ function getStatusColor(status: string) {
     return 'text-muted-foreground';
 }
 
-export default function PropertyIndex({ properties, canCreate }: Props) {
+export default function PropertyIndex({
+    properties,
+    canCreate,
+    filters,
+}: Props) {
     const { can } = usePermission();
+
     const canEdit = can('properties.edit');
     const canDelete = can('properties.delete');
-    const showActions = canEdit || canDelete;
+
+    // Search and filters
+
+    const [search, setSearch] = useState(filters.search);
+    const [type, setType] = useState(filters.type);
+    const [purpose, setPurpose] = useState(filters.purpose);
+    const [status, setStatus] = useState(filters.status);
+
+    const filtered = Boolean(
+        filters.search || filters.type || filters.purpose || filters.status,
+    );
+
+    // Delete property
 
     const [selectedProperty, setSelectedProperty] =
         useState<PropertyListItem | null>(null);
+
     const [deleting, setDeleting] = useState(false);
+
     const [deleteError, setDeleteError] = useState('');
 
     async function confirmDelete() {
@@ -89,12 +116,17 @@ export default function PropertyIndex({ properties, canCreate }: Props) {
                 setDeleteError(
                     result.message || 'Could not delete this property.',
                 );
+
                 return;
             }
 
             setSelectedProperty(null);
+
             toast.success('Property deleted successfully.');
-            router.reload({ only: ['properties'] });
+
+            router.reload({
+                only: ['properties'],
+            });
         } catch {
             setDeleteError(
                 'Could not confirm deletion. Refresh the page to check.',
@@ -122,6 +154,88 @@ export default function PropertyIndex({ properties, canCreate }: Props) {
                     )}
                 </div>
 
+                {/* Search and filters */}
+
+                <form
+                    className="flex flex-wrap items-center gap-2"
+                    onSubmit={(e) => {
+                        e.preventDefault();
+
+                        router.get(index().url, {
+                            search: search.trim(),
+                            type,
+                            purpose,
+                            status,
+                        });
+                    }}
+                >
+                    <Input
+                        type="search"
+                        className="w-full sm:max-w-xs"
+                        placeholder="Search title or address"
+                        aria-label="Search by property title or address"
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                    />
+
+                    <select
+                        aria-label="Property type"
+                        className="h-9 rounded-md border border-input bg-background px-3 text-sm"
+                        value={type}
+                        onChange={(e) => setType(e.target.value)}
+                    >
+                        <option value="">All types</option>
+                        <option value="house">House</option>
+                        <option value="apartment">Apartment</option>
+                        <option value="land">Land</option>
+                    </select>
+
+                    <select
+                        aria-label="Property purpose"
+                        className="h-9 rounded-md border border-input bg-background px-3 text-sm"
+                        value={purpose}
+                        onChange={(e) => setPurpose(e.target.value)}
+                    >
+                        <option value="">All purposes</option>
+                        <option value="sale">Sale</option>
+                        <option value="rent">Rent</option>
+                    </select>
+
+                    <select
+                        aria-label="Property status"
+                        className="h-9 rounded-md border border-input bg-background px-3 text-sm"
+                        value={status}
+                        onChange={(e) => setStatus(e.target.value)}
+                    >
+                        <option value="">All statuses</option>
+                        <option value="available">Available</option>
+                        <option value="rented">Rented</option>
+                        <option value="sold">Sold</option>
+                    </select>
+
+                    <Button type="submit" variant="outline">
+                        <Search />
+                        Search
+                    </Button>
+
+                    <Button
+                        type="button"
+                        variant="ghost"
+                        onClick={() => {
+                            setSearch('');
+                            setType('');
+                            setPurpose('');
+                            setStatus('');
+
+                            router.get(index().url);
+                        }}
+                    >
+                        Clear
+                    </Button>
+                </form>
+
+                {/* Properties table */}
+
                 <div className="overflow-hidden rounded-xl border bg-card">
                     <Table>
                         <TableHeader>
@@ -134,38 +248,49 @@ export default function PropertyIndex({ properties, canCreate }: Props) {
                                 <TableHead>Area</TableHead>
                                 <TableHead>Price</TableHead>
                                 <TableHead>Status</TableHead>
-                                {showActions && <TableHead>Actions</TableHead>}
+                                <TableHead>Actions</TableHead>
                             </TableRow>
                         </TableHeader>
 
                         <TableBody>
                             {properties.length === 0 && (
                                 <TableEmpty
-                                    colSpan={showActions ? 9 : 8}
-                                    message="No properties found."
+                                    colSpan={9}
+                                    message={
+                                        filtered
+                                            ? 'No matching properties.'
+                                            : 'No properties found.'
+                                    }
                                 />
                             )}
 
                             {properties.map((property) => (
                                 <TableRow key={property.id}>
                                     <TableCell>{property.id}</TableCell>
+
                                     <TableCell>{property.title}</TableCell>
+
                                     <TableCell>{property.branch_id}</TableCell>
+
                                     <TableCell className="capitalize">
                                         {property.type}
                                     </TableCell>
+
                                     <TableCell className="capitalize">
                                         {property.purpose}
                                     </TableCell>
+
                                     <TableCell className="whitespace-nowrap">
                                         {Number(property.area)} m²
                                     </TableCell>
+
                                     <TableCell className="whitespace-nowrap">
                                         {Number(property.price).toLocaleString(
                                             'en-US',
                                         )}{' '}
                                         IQD
                                     </TableCell>
+
                                     <TableCell>
                                         <span
                                             className={
@@ -176,43 +301,53 @@ export default function PropertyIndex({ properties, canCreate }: Props) {
                                             {property.status}
                                         </span>
                                     </TableCell>
-                                    {showActions && (
-                                        <TableCell>
-                                            <div className="flex items-center gap-2">
-                                                {canEdit && (
-                                                    <Button
-                                                        size="sm"
-                                                        variant="outline"
-                                                        asChild
+
+                                    <TableCell>
+                                        <div className="flex items-center gap-2">
+                                            <Button
+                                                size="sm"
+                                                variant="outline"
+                                                asChild
+                                            >
+                                                <Link href={show(property.id)}>
+                                                    <Eye />
+                                                    View
+                                                </Link>
+                                            </Button>
+
+                                            {canEdit && (
+                                                <Button
+                                                    size="sm"
+                                                    variant="outline"
+                                                    asChild
+                                                >
+                                                    <Link
+                                                        href={edit(property.id)}
                                                     >
-                                                        <Link
-                                                            href={edit(
-                                                                property.id,
-                                                            )}
-                                                        >
-                                                            <Pencil />
-                                                            Edit
-                                                        </Link>
-                                                    </Button>
-                                                )}
-                                                {canDelete && (
-                                                    <Button
-                                                        type="button"
-                                                        variant="destructive"
-                                                        size="sm"
-                                                        onClick={() => {
-                                                            setDeleteError('');
-                                                            setSelectedProperty(
-                                                                property,
-                                                            );
-                                                        }}
-                                                    >
-                                                        Delete
-                                                    </Button>
-                                                )}
-                                            </div>
-                                        </TableCell>
-                                    )}
+                                                        <Pencil />
+                                                        Edit
+                                                    </Link>
+                                                </Button>
+                                            )}
+
+                                            {canDelete && (
+                                                <Button
+                                                    type="button"
+                                                    variant="destructive"
+                                                    size="sm"
+                                                    onClick={() => {
+                                                        setDeleteError('');
+
+                                                        setSelectedProperty(
+                                                            property,
+                                                        );
+                                                    }}
+                                                >
+                                                    Delete
+                                                </Button>
+                                            )}
+                                        </div>
+                                    </TableCell>
                                 </TableRow>
                             ))}
                         </TableBody>
@@ -220,9 +355,12 @@ export default function PropertyIndex({ properties, canCreate }: Props) {
                 </div>
 
                 <p className="text-sm text-muted-foreground">
-                    Total properties: {properties.length}
+                    {filtered ? 'Matching properties' : 'Total properties'}:{' '}
+                    {properties.length}
                 </p>
             </div>
+
+            {/* Delete confirmation dialog */}
 
             <Dialog
                 open={selectedProperty !== null}
@@ -236,8 +374,9 @@ export default function PropertyIndex({ properties, canCreate }: Props) {
                 <DialogContent>
                     <DialogHeader>
                         <DialogTitle>Delete property?</DialogTitle>
+
                         <DialogDescription>
-                            You are about to delete “{selectedProperty?.title}”{' '}
+                            You are about to delete “{selectedProperty?.title}”
                             (ID {selectedProperty?.id}). This cannot be undone.
                         </DialogDescription>
                     </DialogHeader>
@@ -257,6 +396,7 @@ export default function PropertyIndex({ properties, canCreate }: Props) {
                         >
                             Cancel
                         </Button>
+
                         <Button
                             type="button"
                             variant="destructive"
