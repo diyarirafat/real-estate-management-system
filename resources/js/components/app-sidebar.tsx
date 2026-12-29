@@ -7,6 +7,7 @@ import {
     Settings,
     ShieldCheck,
     Users,
+    Wallet,
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
@@ -105,6 +106,16 @@ export function AppSidebar() {
             title: 'Agreements',
             href: '/agreements',
             icon: FileText,
+        });
+    }
+
+    // Financial Management
+
+    if (can('finance.view')) {
+        managementItems.push({
+            title: 'Financial Management',
+            href: '/transactions',
+            icon: Wallet,
         });
     }
 
