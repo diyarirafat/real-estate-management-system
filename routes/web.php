@@ -3,6 +3,7 @@
 use App\Http\Controllers\AgreementController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\PropertyController;
+use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -52,6 +53,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::patch('agreements/{agreement}/complete', [AgreementController::class, 'complete'])
         ->middleware('permission:agreements.manage')
         ->name('agreements.complete');
+
+    // Financial Management
+
+    Route::resource('transactions', TransactionController::class)
+        ->only(['index', 'create', 'store'])
+        ->middlewareFor('index', 'permission:finance.view')
+        ->middlewareFor(['create', 'store'], 'permission:finance.manage');
 
     // Dashboard
 
