@@ -1,5 +1,11 @@
 import { Link } from '@inertiajs/react';
-import { Building2, LayoutDashboard, Settings, Users } from 'lucide-react';
+import {
+    Building2,
+    GitBranch,
+    LayoutDashboard,
+    Settings,
+    Users,
+} from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
@@ -48,6 +54,14 @@ export function AppSidebar() {
         });
     }
 
+    if (can('branches.manage')) {
+        managementItems.push({
+            title: 'Branches',
+            href: '/branches',
+            icon: GitBranch,
+        });
+    }
+
     if (can('properties.view')) {
         managementItems.push({
             title: 'Properties',
@@ -55,6 +69,7 @@ export function AppSidebar() {
             icon: Building2,
         });
     }
+
     if (can('customers.manage')) {
         managementItems.push({
             title: 'Customers',
