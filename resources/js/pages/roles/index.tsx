@@ -30,7 +30,7 @@ const permissionLabels: Record<string, string> = {
     'properties.delete': 'Delete Properties',
     'customers.manage': 'Manage Customers',
     'agreements.create': 'View and Create Agreements',
-    'agreements.manage': 'View and Manage Agreements',
+    'agreements.manage': 'Manage Agreements',
     'finance.view': 'View Finance',
     'finance.manage': 'Manage Finance',
     'dashboard.view': 'View Dashboard',
