@@ -98,7 +98,6 @@ class UpdateRolePermissionRequest extends FormRequest
                     'properties.create' => 'properties.view',
                     'properties.edit' => 'properties.view',
                     'properties.delete' => 'properties.view',
-                    'agreements.manage' => 'agreements.create',
                     'finance.manage' => 'finance.view',
                 ];
 

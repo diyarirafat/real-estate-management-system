@@ -195,7 +195,6 @@ test('permission dependencies are enforced', function (string $permission) {
     'properties.create',
     'properties.edit',
     'properties.delete',
-    'agreements.manage',
     'finance.manage',
 ]);
 
@@ -265,3 +264,34 @@ test('inactive users cannot manage roles', function () {
 
     $this->assertGuest();
 });
+test('agreement permissions can be assigned independently', function (
+    string $granted,
+    string $excluded
+) {
+    /** @var TestCase $this */
+    $owner = roleManagementUser('Owner');
+    $role = Role::where('name', 'Employee')->firstOrFail();
+
+    $this->actingAs($owner)
+        ->put(route('roles.update', $role), [
+            'permissions' => [
+                rolePermissionId('dashboard.view'),
+                rolePermissionId($granted),
+            ],
+        ])
+        ->assertSessionHasNoErrors()
+        ->assertRedirect(route('roles.index'));
+
+    $this->assertDatabaseHas('permission_role', [
+        'role_id' => $role->id,
+        'permission_id' => rolePermissionId($granted),
+    ]);
+
+    $this->assertDatabaseMissing('permission_role', [
+        'role_id' => $role->id,
+        'permission_id' => rolePermissionId($excluded),
+    ]);
+})->with([
+    ['agreements.manage', 'agreements.create'],
+    ['agreements.create', 'agreements.manage'],
+]);
