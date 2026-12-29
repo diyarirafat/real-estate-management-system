@@ -1,6 +1,8 @@
 import { Link } from '@inertiajs/react';
 import {
     Building2,
+    FileText,
+    GitBranch,
     LayoutDashboard,
     Settings,
     ShieldCheck,
@@ -46,6 +48,8 @@ export function AppSidebar() {
 
     const managementItems: NavItem[] = [];
 
+    // User Management
+
     if (can('users.manage')) {
         managementItems.push({
             title: 'Users',
@@ -54,13 +58,8 @@ export function AppSidebar() {
         });
     }
 
-    if (can('properties.view')) {
-        managementItems.push({
-            title: 'Properties',
-            href: '/properties',
-            icon: Building2,
-        });
-    }
+    // Role Management
+
     if (can('roles.manage')) {
         managementItems.push({
             title: 'Roles & Permissions',
@@ -68,11 +67,44 @@ export function AppSidebar() {
             icon: ShieldCheck,
         });
     }
+
+    // Branch Management
+
+    if (can('branches.manage')) {
+        managementItems.push({
+            title: 'Branches',
+            href: '/branches',
+            icon: GitBranch,
+        });
+    }
+
+    // Property Management
+
+    if (can('properties.view')) {
+        managementItems.push({
+            title: 'Properties',
+            href: '/properties',
+            icon: Building2,
+        });
+    }
+
+    // Customer Management
+
     if (can('customers.manage')) {
         managementItems.push({
             title: 'Customers',
             href: '/customers',
             icon: Users,
+        });
+    }
+
+    // Agreement Management
+
+    if (can('agreements.create')) {
+        managementItems.push({
+            title: 'Agreements',
+            href: '/agreements',
+            icon: FileText,
         });
     }
 
