@@ -1,5 +1,11 @@
 import { Link } from '@inertiajs/react';
-import { Building2, LayoutDashboard, Settings, Users } from 'lucide-react';
+import {
+    Building2,
+    LayoutDashboard,
+    Settings,
+    ShieldCheck,
+    Users,
+} from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
@@ -53,6 +59,13 @@ export function AppSidebar() {
             title: 'Properties',
             href: '/properties',
             icon: Building2,
+        });
+    }
+    if (can('roles.manage')) {
+        managementItems.push({
+            title: 'Roles & Permissions',
+            href: '/roles',
+            icon: ShieldCheck,
         });
     }
     if (can('customers.manage')) {
